@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Beonity Browser 3.1</title>
+    <style>
+        :root {
+            --panel-bg: rgba(255, 255, 255, 0.88);
+            --panel-hover: rgba(255, 255, 255, 0.98);
+            --accent-color: #1a73e8;
+            --accent-glow: rgba(26, 115, 232, 0.25);
+            --text-main: #1f2937;
+            --text-dim: #6b7280;
+            --border-light: rgba(15, 23, 42, 0.12);
+            --shadow-soft: 0 8px 28px rgba(15, 23, 42, 0.14);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+            outline: none !important;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+            background: linear-gradient(115deg, #7f7fd5 0%, #e07a7a 48%, #f8e487 100%);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .titlebar {
+            height: 40px;
+            flex: 0 0 40px;
+            background: rgba(248, 250, 252, 0.95);
+            backdrop-filter: blur(12px);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 14px;
+            -webkit-app-region: drag;
+            border-bottom: 1px solid var(--border-light);
+            position: relative;
+            z-index: 10;
+        }
+
+        .titlebar-brand {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 1.4px;
+            color: #0f172a;
+        }
+
+        .brand-badge {
+            background: var(--accent-color);
+            color: #fff;
+            font-size: 9px;
+            padding: 2px 7px;
+            border-radius: 4px;
+            letter-spacing: 0.4px;
+            font-weight: 800;
+        }
+
+        .titlebar-controls {
+            display: flex;
+            gap: 4px;
+            -webkit-app-region: no-drag;
+        }
+
+        .win-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            border: none;
+            background: transparent;
+            color: var(--text-main);
+            font-size: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.15s ease, color 0.15s ease;
+        }
+
+        .win-btn:hover {
+            background: rgba(15, 23, 42, 0.08);
+        }
+
+        .win-btn.close:hover {
+            background: #e03131;
+            color: #fff;
+        }
+
+        .nav-bar {
+            height: 52px;
+            flex: 0 0 52px;
+            background: var(--panel-bg);
+            backdrop-filter: blur(14px);
+            padding: 8px 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 1px solid var(--border-light);
+            position: relative;
+            z-index: 10;
+        }
+
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.94);
+            border: 1px solid var(--border-light);
+            color: var(--text-main);
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            transition: all 0.15s ease;
+        }
+
+        .nav-btn:hover {
+            background: #fff;
+            border-color: var(--accent-color);
+            color: var(--accent-color);
+        }
+
+        .nav-btn.incognito-btn:hover {
+            background: #1e293b;
+            border-color: #1e293b;
+            color: #f8fafc;
+        }
+
+        .url-box {
+            flex: 1;
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .url-input {
+            width: 100%;
+            background: #ffffff;
+            border: 1px solid var(--border-light);
+            border-radius: 8px;
+            padding: 0 88px 0 14px;
+            height: 36px;
+            color: var(--text-main);
+            font-size: 13px;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        .url-input:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        .go-btn {
+            position: absolute;
+            right: 4px;
+            background: var(--accent-color);
+            color: #fff;
+            border: none;
+            height: 28px;
+            padding: 0 14px;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 11px;
+            cursor: pointer;
+        }
+
+        .go-btn:hover {
+            background: #155fc0;
+        }
+
+        .tab-bar {
+            height: 30px;
+            flex: 0 0 30px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 14px 0;
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-light);
+            overflow-x: auto;
+            overflow-y: hidden;
+            scrollbar-width: none;
+            position: relative;
+            z-index: 10;
+        }
+
+        .tab-bar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .tab {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            height: 26px;
+            padding: 0 12px;
+            background: rgba(255, 255, 255, 0.75);
+            border: 1px solid transparent;
+            border-bottom: none;
+            border-radius: 8px 8px 0 0;
+            font-size: 12px;
+            cursor: pointer;
+            max-width: 190px;
+            flex-shrink: 0;
+        }
+
+        .tab.active {
+            background: #ffffff;
+            border-color: var(--accent-color);
+            color: var(--accent-color);
+            font-weight: 700;
+        }
+
+        .tab.incognito {
+            background: #1e293b;
+            color: #e2e8f0;
+        }
+
+        .tab .tab-title {
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+        }
+
+        .tab .close-tab {
+            font-size: 10px;
+            color: var(--text-dim);
+            margin-left: 2px;
+        }
+
+        .tab .close-tab:hover {
+            color: #e03131;
+        }
+
+        .new-tab-btn {
+            width: 24px;
+            height: 24px;
+            background: transparent;
+            border: 1px dashed rgba(15, 23, 42, 0.35);
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            color: var(--text-main);
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .view-container {
+            flex: 1 1 auto;
+            min-height: 0;
+            position: relative;
+            z-index: 5;
+            overflow: hidden;
+        }
+
+        .home-view {
+            width: 100%;
+            height: 100%;
+            padding: 36px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 28px;
+        }
+
+        .hero-title {
+            font-size: 42px;
+            font-weight: 900;
+            letter-spacing: 2px;
+            color: #0f172a;
+            text-shadow: 0 2px 18px rgba(255, 255, 255, 0.55);
+        }
+
+        .quick-grid {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .cyber-card {
+            background: rgba(255, 245, 240, 0.88);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.65);
+            border-radius: 16px;
+            padding: 22px 26px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            width: 128px;
+            box-shadow: var(--shadow-soft);
+            transition: transform 0.2s ease, background 0.2s ease;
+        }
+
+        .cyber-card:hover {
+            background: var(--panel-hover);
+            transform: translateY(-4px);
+        }
+
+        .cyber-icon {
+            font-size: 32px;
+        }
+
+        .cyber-label {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .crash-banner {
+            position: absolute;
+            top: 16px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(15, 23, 42, 0.96);
+            color: #fff;
+            border: 1px solid var(--accent-color);
+            border-radius: 10px;
+            padding: 10px 16px;
+            display: none;
+            align-items: center;
+            gap: 12px;
+            font-size: 12px;
+            z-index: 25;
+        }
+
+        .crash-banner button {
+            background: var(--accent-color);
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            padding: 5px 10px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .download-box {
+            position: absolute;
+            bottom: 14px;
+            right: 18px;
+            width: 320px;
+            background: rgba(255, 255, 255, 0.96);
+            border: 1px solid var(--border-light);
+            border-radius: 12px;
+            padding: 14px;
+            z-index: 20;
+            display: none;
+            flex-direction: column;
+            gap: 8px;
+            box-shadow: var(--shadow-soft);
+        }
+
+        .download-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .download-filename {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 220px;
+        }
+
+        .progress-bar-bg {
+            width: 100%;
+            height: 8px;
+            background: rgba(15, 23, 42, 0.12);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--accent-color);
+            transition: width 0.2s ease;
+        }
+
+        .statusbar {
+            height: 26px;
+            flex: 0 0 26px;
+            background: rgba(248, 250, 252, 0.96);
+            border-top: 1px solid var(--border-light);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 0 14px;
+            font-size: 11px;
+            color: var(--text-dim);
+            position: relative;
+            z-index: 10;
+        }
+
+        #statusText {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        body.dark .titlebar,
+        body.dark .statusbar {
+            background: rgba(15, 23, 42, 0.96);
+            color: #e2e8f0;
+            border-color: rgba(255, 255, 255, 0.12);
+        }
+
+        body.dark .titlebar-brand,
+        body.dark .hero-title {
+            color: #f8fafc;
+        }
+
+        body.dark .nav-bar,
+        body.dark .tab-bar {
+            background: rgba(30, 41, 59, 0.92);
+            border-color: rgba(255, 255, 255, 0.12);
+        }
+
+        body.dark .nav-btn,
+        body.dark .url-input,
+        body.dark .tab {
+            background: #0f172a;
+            color: #f8fafc;
+            border-color: rgba(255, 255, 255, 0.14);
+        }
+
+        body.dark .tab.active {
+            border-color: var(--accent-color);
+            color: #60a5fa;
+        }
+
+        body.dark .new-tab-btn {
+            color: #e2e8f0;
+            border-color: rgba(255, 255, 255, 0.35);
+        }
+
+        body.dark .cyber-card,
+        body.dark .download-box {
+            background: rgba(15, 23, 42, 0.9);
+            color: #f8fafc;
+            border-color: rgba(255, 255, 255, 0.14);
+        }
+
+        body.dark .cyber-label {
+            color: #f8fafc;
+        }
+    </style>
+</head>
+<body>
+    <div class="titlebar">
+        <div class="titlebar-brand">
+            BEONITY BROWSER <span class="brand-badge">3.1</span>
+        </div>
+        <div class="titlebar-controls">
+            <button class="win-btn" id="btnTheme" title="Téma váltó">🌓</button>
+            <button class="win-btn" id="btnMin" title="Minimalizálás">&#8722;</button>
+            <button class="win-btn" id="btnMax" title="Teljes méret">&#9633;</button>
+            <button class="win-btn close" id="btnClose" title="Bezárás">&#10005;</button>
+        </div>
+    </div>
+
+    <div class="nav-bar">
+        <button class="nav-btn" id="btnHome" title="Kezdőlap">🏠</button>
+        <button class="nav-btn" id="btnBack" title="Vissza">◀</button>
+        <button class="nav-btn" id="btnForward" title="Előre">▶</button>
+        <button class="nav-btn" id="btnReload" title="Újratöltés">🔄</button>
+        <div class="url-box">
+            <input type="text" class="url-input" id="browserUrl" placeholder="Írj be egy webcímet vagy keress...">
+            <button class="go-btn" id="btnGo">UGRÁS</button>
+        </div>
+        <button class="nav-btn incognito-btn" id="btnIncognito" title="Új privát lap (Ctrl+Shift+N)">🕵️</button>
+        <button class="nav-btn" id="btnBookmark" title="Könyvjelző">⭐</button>
+        <button class="nav-btn" id="btnZoomOut" title="Kicsinyítés">−</button>
+        <button class="nav-btn" id="btnZoomIn" title="Nagyítás">+</button>
+        <button class="nav-btn" id="btnDevTools" title="Fejlesztői eszközök">🛠️</button>
+        <button class="nav-btn" id="btnDownload" title="Letöltés">⬇️</button>
+    </div>
+
+    <div class="tab-bar" id="tabBar">
+        <button class="new-tab-btn" id="btnNewTab" title="Új lap">+</button>
+    </div>
+
+    <div class="view-container" id="viewContainer">
+        <div class="home-view" id="homeView">
+            <div class="hero-title">BEONITY BROWSER</div>
+
+            <div class="quick-grid">
+                <div class="cyber-card" data-url="https://google.com">
+                    <span class="cyber-icon">🌐</span>
+                    <span class="cyber-label">Google</span>
+                </div>
+                <div class="cyber-card" data-url="https://youtube.com">
+                    <span class="cyber-icon">▶️</span>
+                    <span class="cyber-label">YouTube</span>
+                </div>
+                <div class="cyber-card" data-url="https://wikipedia.org">
+                    <span class="cyber-icon">📚</span>
+                    <span class="cyber-label">Wikipedia</span>
+                </div>
+                <div class="cyber-card" data-url="https://github.com">
+                    <span class="cyber-icon">🐙</span>
+                    <span class="cyber-label">GitHub</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="crash-banner" id="crashBanner">
+            <span id="crashText">A lap összeomlott.</span>
+            <button id="btnCrashReload">Újratöltés</button>
+            <button id="btnCrashHome">Kezdőlap</button>
+        </div>
+
+        <div class="download-box" id="downloadBox">
+            <div class="download-header">
+                <span class="download-filename" id="downloadFileName">Fájl letöltése...</span>
+                <span id="downloadPercent">0%</span>
+            </div>
+            <div class="progress-bar-bg">
+                <div class="progress-bar-fill" id="downloadProgressFill"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="statusbar">
+        <span>Engine: Electron / Chromium · 3.1</span>
+        <span id="statusText">Rendszer Kész</span>
+    </div>
+
+    <script src="renderer.js"></script>
+</body>
+</html>

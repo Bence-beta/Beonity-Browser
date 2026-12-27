@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Beonity Browser 3.1 — Szilveszteri kiadás</title>
+    <style>
+        :root {
+            --bg-overlay: rgba(10, 14, 34, 0.62);
+            --panel-bg: rgba(20, 26, 56, 0.86);
+            --panel-hover: rgba(34, 44, 92, 0.96);
+            --accent-color: #f59f00;
+            --accent-cyan: #22b8cf;
+            --accent-glow: rgba(245, 159, 0, 0.3);
+            --text-main: #f8fafc;
+            --text-dim: #cbd5e1;
+            --border-light: rgba(255, 212, 59, 0.45);
+            --shadow-soft: 0 8px 32px 0 rgba(4, 8, 26, 0.45);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+            outline: none !important;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+            background: radial-gradient(circle at 50% 15%, #1d2b64 0%, #090c1c 75%);
+            color: var(--text-main);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: var(--bg-overlay);
+            backdrop-filter: blur(6px);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .spark-layer {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 4;
+            overflow: hidden;
+        }
+
+        .spark {
+            position: absolute;
+            bottom: -14px;
+            border-radius: 50%;
+            animation: rise linear infinite;
+        }
+
+        @keyframes rise {
+            0% { transform: translateY(0) scale(0.7); opacity: 0.95; }
+            70% { opacity: 1; }
+            100% { transform: translateY(-108vh) scale(1.4); opacity: 0; }
+        }
+
+        .titlebar {
+            height: 40px;
+            background: rgba(12, 16, 38, 0.95);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 14px;
+            -webkit-app-region: drag;
+            border-bottom: 1px solid var(--border-light);
+            position: relative;
+            z-index: 10;
+        }
+
+        .titlebar-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            color: #ffd43b;
+        }
+
+        .brand-badge {
+            background: linear-gradient(135deg, #f59f00, #22b8cf);
+            color: #090c1c;
+            font-size: 9px;
+            padding: 2px 7px;
+            border-radius: 4px;
+            letter-spacing: 0.5px;
+            font-weight: 900;
+        }
+
+        .titlebar-controls { display: flex; gap: 6px; -webkit-app-region: no-drag; position: relative; z-index: 12; }
+
+        .win-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            border: none;
+            background: transparent;
+            color: var(--text-dim);
+            font-size: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .win-btn:hover { background: rgba(255, 255, 255, 0.14); color: #fff; }
+        .win-btn.close:hover { background: #ff4d4d; color: #fff; }
+
+        .nav-bar {
+            height: 52px;
+            background: var(--panel-bg);
+            padding: 8px 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 1px solid var(--border-light);
+            box-shadow: var(--shadow-soft);
+            position: relative;
+            z-index: 10;
+        }
+
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 212, 59, 0.25);
+            color: var(--text-main);
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        .nav-btn:hover {
+            background: rgba(255, 255, 255, 0.18);
+            border-color: var(--accent-color);
+            color: #ffd43b;
+        }
+
+        .url-box { flex: 1; position: relative; display: flex; align-items: center; }
+
+        .url-input {
+            width: 100%;
+            background: rgba(9, 12, 28, 0.9);
+            border: 1px solid rgba(34, 184, 207, 0.35);
+            border-radius: 8px;
+            padding: 0 85px 0 14px;
+            height: 36px;
+            color: #f8fafc;
+            font-size: 13px;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        .url-input:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        .go-btn {
+            position: absolute;
+            right: 4px;
+            background: linear-gradient(135deg, #f59f00, #ffd43b);
+            color: #090c1c;
+            border: none;
+            height: 28px;
+            padding: 0 14px;
+            border-radius: 6px;
+            font-weight: 800;
+            font-size: 11px;
+            cursor: pointer;
+        }
+
+        .tab-bar {
+            height: 30px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 16px;
+            background: var(--panel-bg);
+            border-bottom: 1px solid var(--border-light);
+            overflow-x: auto;
+            position: relative;
+            z-index: 10;
+        }
+
+        .tab {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 12px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 8px 8px 0 0;
+            font-size: 12px;
+            cursor: pointer;
+            max-width: 180px;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+        }
+
+        .tab.active {
+            background: rgba(255, 212, 59, 0.16);
+            border-bottom: 2px solid #ffd43b;
+            color: #ffd43b;
+            font-weight: 700;
+        }
+
+        .tab .close-tab { font-size: 10px; color: var(--text-dim); margin-left: 4px; }
+        .tab .close-tab:hover { color: #ff6b6b; }
+
+        .new-tab-btn {
+            padding: 3px 10px;
+            background: transparent;
+            border: 1px dashed var(--accent-cyan);
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            color: var(--text-main);
+        }
+
+        .view-container { flex: 1; position: relative; z-index: 5; overflow: hidden; }
+
+        .home-view {
+            padding: 40px 20px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 28px;
+            position: relative;
+            z-index: 6;
+        }
+
+        .hero-title {
+            font-size: 40px;
+            font-weight: 900;
+            letter-spacing: 2px;
+            background: linear-gradient(90deg, #ffd43b, #66d9e8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-sub {
+            margin-top: -18px;
+            font-size: 13px;
+            font-weight: 700;
+            color: #99e9f2;
+            letter-spacing: 1px;
+        }
+
+        .quick-grid { display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; }
+
+        .cyber-card {
+            background: var(--panel-bg);
+            border: 1px solid var(--border-light);
+            border-radius: 16px;
+            padding: 22px 28px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            width: 125px;
+            box-shadow: var(--shadow-soft);
+            transition: all 0.25s ease;
+        }
+
+        .cyber-card:hover {
+            background: var(--panel-hover);
+            border-color: var(--accent-cyan);
+            transform: translateY(-4px);
+        }
+
+        .cyber-icon { font-size: 32px; }
+        .cyber-label { font-size: 13px; font-weight: 700; color: var(--text-main); }
+
+        .crash-banner {
+            position: absolute;
+            top: 16px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(12, 16, 38, 0.96);
+            color: #fff;
+            border: 1px solid var(--accent-color);
+            border-radius: 10px;
+            padding: 10px 16px;
+            display: none;
+            align-items: center;
+            gap: 12px;
+            font-size: 12px;
+            z-index: 25;
+        }
+
+        .crash-banner button {
+            background: var(--accent-color);
+            color: #090c1c;
+            border: none;
+            border-radius: 6px;
+            padding: 5px 10px;
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .download-box {
+            position: absolute;
+            bottom: 35px;
+            right: 20px;
+            width: 320px;
+            background: rgba(18, 24, 52, 0.96);
+            border: 1px solid var(--border-light);
+            border-radius: 12px;
+            padding: 14px;
+            z-index: 20;
+            display: none;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .download-header { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; }
+        .download-filename { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 220px; }
+        .progress-bar-bg { width: 100%; height: 8px; background: rgba(255, 255, 255, 0.14); border-radius: 4px; overflow: hidden; }
+        .progress-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #f59f00, #22b8cf); transition: width 0.2s ease; }
+
+        .statusbar {
+            height: 26px;
+            background: rgba(12, 16, 38, 0.95);
+            border-top: 1px solid var(--border-light);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+            font-size: 11px;
+            color: #cbd5e1;
+            position: relative;
+            z-index: 10;
+        }
+    </style>
+</head>
+<body>
+    <div class="spark-layer" id="sparkLayer"></div>
+
+    <div class="titlebar">
+        <div class="titlebar-brand">
+            🎆 BEONITY BROWSER <span class="brand-badge">3.1 NYE</span>
+        </div>
+        <div class="titlebar-controls">
+            <button class="win-btn" id="btnTheme" title="Téma váltó">🌓</button>
+            <button class="win-btn" id="btnMin">&#8722;</button>
+            <button class="win-btn" id="btnMax">&#9633;</button>
+            <button class="win-btn close" id="btnClose">&#10005;</button>
+        </div>
+    </div>
+
+    <div class="nav-bar">
+        <button class="nav-btn" id="btnHome" title="Kezdőlap">🏠</button>
+        <button class="nav-btn" id="btnBack" title="Vissza">◀</button>
+        <button class="nav-btn" id="btnForward" title="Előre">▶</button>
+        <button class="nav-btn" id="btnReload" title="Újratöltés">🔄</button>
+        <div class="url-box">
+            <input type="text" class="url-input" id="browserUrl" placeholder="Írj be egy webcímet vagy keress...">
+            <button class="go-btn" id="btnGo">UGRÁS</button>
+        </div>
+        <button class="nav-btn" id="btnBookmark" title="Könyvjelző">⭐</button>
+        <button class="nav-btn" id="btnZoomOut" title="Kicsinyítés">−</button>
+        <button class="nav-btn" id="btnZoomIn" title="Nagyítás">+</button>
+        <button class="nav-btn" id="btnDevTools" title="Fejlesztői eszközök">🛠️</button>
+        <button class="nav-btn" id="btnDownload" title="Letöltés">⬇️</button>
+    </div>
+
+    <div class="tab-bar" id="tabBar">
+        <button class="new-tab-btn" id="btnNewTab" title="Új lap">+</button>
+    </div>
+
+    <div class="view-container" id="viewContainer">
+        <div class="home-view" id="homeView">
+            <div class="hero-title">BEONITY BROWSER</div>
+            <div class="hero-sub">🥂 BOLDOG ÚJ ÉVET 2027 — 3.1 🥂</div>
+
+            <div class="quick-grid">
+                <div class="cyber-card" data-url="https://google.com">
+                    <span class="cyber-icon">✨</span>
+                    <span class="cyber-label">Google</span>
+                </div>
+                <div class="cyber-card" data-url="https://youtube.com">
+                    <span class="cyber-icon">🎇</span>
+                    <span class="cyber-label">YouTube</span>
+                </div>
+                <div class="cyber-card" data-url="https://wikipedia.org">
+                    <span class="cyber-icon">🕰️</span>
+                    <span class="cyber-label">Wikipedia</span>
+                </div>
+                <div class="cyber-card" data-url="https://github.com">
+                    <span class="cyber-icon">🚀</span>
+                    <span class="cyber-label">GitHub</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="crash-banner" id="crashBanner">
+            <span id="crashText">A lap összeomlott.</span>
+            <button id="btnCrashReload">Újratöltés</button>
+            <button id="btnCrashHome">Kezdőlap</button>
+        </div>
+
+        <div class="download-box" id="downloadBox">
+            <div class="download-header">
+                <span class="download-filename" id="downloadFileName">Fájl letöltése...</span>
+                <span id="downloadPercent">0%</span>
+            </div>
+            <div class="progress-bar-bg">
+                <div class="progress-bar-fill" id="downloadProgressFill"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="statusbar">
+        <span>Engine: Electron / Chromium · 3.1 NYE</span>
+        <span id="statusText">Rendszer Kész</span>
+    </div>
+
+    <script>
+        const sparkLayer = document.getElementById('sparkLayer');
+        const colors = ['#ffd43b', '#22b8cf', '#ff6b6b', '#b197fc'];
+        for (let i = 0; i < 24; i++) {
+            const s = document.createElement('div');
+            s.className = 'spark';
+            const size = 4 + Math.random() * 6;
+            s.style.width = size + 'px';
+            s.style.height = size + 'px';
+            s.style.left = Math.random() * 100 + '%';
+            s.style.background = colors[i % colors.length];
+            s.style.boxShadow = `0 0 10px ${colors[i % colors.length]}`;
+            s.style.animationDuration = (4 + Math.random() * 6) + 's';
+            s.style.animationDelay = (-Math.random() * 8) + 's';
+            sparkLayer.appendChild(s);
+        }
+    </script>
+    <script src="renderer.js"></script>
+</body>
+</html>
