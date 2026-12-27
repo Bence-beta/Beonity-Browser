@@ -46,7 +46,6 @@ set CSC_IDENTITY_AUTO_DISCOVERY=false && npm run dist:portable
 
 A kész fájl a dist/ mappában jön létre (pl. Beonity-Browser-3.1.0-Portable.exe).
 
-Tipp: A node_modules/, dist/, portable-data/ és cookies/ mappákat ne töltsd fel a Git repóba – ezeket zárd ki a .gitignore fájlban. A kész .exe kiadásokat a GitHub Releases fülön érdemes közzétenni.
 
 Verzió és előzmények
 
